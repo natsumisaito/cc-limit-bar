@@ -6,7 +6,10 @@ Claude Codeのレートリミット（5時間セッション枠・7日間週間�
 
 > **Note:** 本ツールは非公式のコミュニティツールであり、Anthropic社とは提携・関係していません。
 
-![Screenshot](docs/screenshot.jpg)
+<p align="center">
+  <img src="docs/screenshot.jpg" alt="cc-limit-bar screenshot" width="240">
+</p>
+
 
 ## 特徴
 
