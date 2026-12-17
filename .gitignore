@@ -1,0 +1,5 @@
+build/
+*.app/
+*.zip
+.log
+.DS_Store
