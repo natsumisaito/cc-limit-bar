@@ -7,7 +7,7 @@ A lightweight native macOS menu bar app that displays your Claude Code rate limi
 > **Note:** Unofficial community tool. Not affiliated with or endorsed by Anthropic.
 
 <p align="center">
-  <img src="docs/screenshot.jpg" alt="cc-limit-bar screenshot" width="240">
+  <img src="docs/screenshot_en.jpg" alt="cc-limit-bar screenshot" width="240">
 </p>
 
 ## Features
