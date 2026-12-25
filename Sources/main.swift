@@ -215,6 +215,23 @@ final class UsageMonitor: ObservableObject {
     }
 }
 
+/// 使用率に応じたゲージの色。「残り%」表示のときも使用率で判定する。
+enum GaugeColor {
+    private static let warningPercent = 80.0
+    private static let criticalPercent = 90.0
+
+    private static let green = NSColor(srgbRed: 0.22, green: 0.66, blue: 0.42, alpha: 1.0)
+    private static let orange = NSColor(srgbRed: 0.96, green: 0.60, blue: 0.20, alpha: 1.0)
+    private static let red = NSColor(srgbRed: 0.90, green: 0.26, blue: 0.24, alpha: 1.0)
+
+    static func forUsage(_ used: Double?) -> NSColor {
+        let used = used ?? 0.0
+        if used >= criticalPercent { return red }
+        if used >= warningPercent { return orange }
+        return green
+    }
+}
+
 final class StatusItemContentView: NSView {
     unowned let monitor: UsageMonitor
 
@@ -266,8 +283,8 @@ final class StatusItemContentView: NSView {
             trackColor = NSColor.labelColor.withAlphaComponent(0.26)
         }
 
-        let h5Color = NSColor(srgbRed: 0.22, green: 0.66, blue: 0.42, alpha: 1.0)
-        let d7Color = NSColor(srgbRed: 0.96, green: 0.60, blue: 0.20, alpha: 1.0)
+        let h5Color = GaugeColor.forUsage(monitor.fiveHourUsed)
+        let d7Color = GaugeColor.forUsage(monitor.sevenDayUsed)
 
         let font = NSFont.monospacedDigitSystemFont(ofSize: 9.5, weight: .bold)
         let attrs: [NSAttributedString.Key: Any] = [
@@ -295,7 +312,8 @@ final class StatusItemContentView: NSView {
 
                 let h5Frac = min(1.0, max(0.0, (monitor.fiveHourUsed ?? 0.0) / 100.0))
                 if h5Frac > 0.001 {
-                    let pieRadius = iconSize / 2.0 - 2.6
+                    // 外周リング（内縁の半径4.6）と同じ色でも見分けられるよう隙間を空ける
+                    let pieRadius: CGFloat = 3.6
                     let piePath = NSBezierPath()
                     piePath.move(to: center)
                     piePath.appendArc(
@@ -360,14 +378,25 @@ struct UsageMeterRow: View {
     let title: String
     let usedPercent: Double?
     let formattedPercent: String
-    let barColor: Color
     let resetDate: Date?
     let isJA: Bool
+
+    private var barColor: Color { Color(nsColor: GaugeColor.forUsage(usedPercent)) }
 
     private static let absDateFmt: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "MMM d h:mma"
+        return f
+    }()
+
+    // 例: 01/01 am09:00
+    private static let absDateFmtJA: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.amSymbol = "am"
+        f.pmSymbol = "pm"
+        f.dateFormat = "MM/dd ahh:mm"
         return f
     }()
 
@@ -382,7 +411,7 @@ struct UsageMeterRow: View {
             if hours < 24 {
                 return "あと \(hours)時間\(mins)分でリセット"
             } else {
-                return "リセット: \(Self.absDateFmt.string(from: r))"
+                return "リセット: \(Self.absDateFmtJA.string(from: r))"
             }
         } else {
             if hours < 24 {
@@ -433,8 +462,6 @@ struct UsagePopoverView: View {
 
     private var isJA: Bool { monitor.language == "ja" }
     private let controlWidth: CGFloat = 132
-    private let greenBar = Color(red: 0.22, green: 0.66, blue: 0.42)
-    private let orangeBar = Color(red: 0.96, green: 0.60, blue: 0.20)
 
     private static let updatedFmt: DateFormatter = {
         let f = DateFormatter()
@@ -452,26 +479,23 @@ struct UsagePopoverView: View {
                 title: isJA ? "5時間セッション" : "5-Hour Session",
                 usedPercent: monitor.fiveHourUsed,
                 formattedPercent: monitor.formatPercent(used: monitor.fiveHourUsed),
-                barColor: greenBar,
                 resetDate: monitor.fiveHourReset,
                 isJA: isJA
             )
 
             UsageMeterRow(
-                title: isJA ? "7日間週間枠" : "7-Day Weekly",
+                title: isJA ? "1週間枠" : "7-Day Weekly",
                 usedPercent: monitor.sevenDayUsed,
                 formattedPercent: monitor.formatPercent(used: monitor.sevenDayUsed),
-                barColor: orangeBar,
                 resetDate: monitor.sevenDayReset,
                 isJA: isJA
             )
 
             if monitor.sonnetUsed != nil {
                 UsageMeterRow(
-                    title: isJA ? "7日間 Sonnet枠" : "7-Day Sonnet",
+                    title: isJA ? "1週間 Sonnet枠" : "7-Day Sonnet",
                     usedPercent: monitor.sonnetUsed,
                     formattedPercent: monitor.formatPercent(used: monitor.sonnetUsed),
-                    barColor: greenBar,
                     resetDate: monitor.sonnetReset,
                     isJA: isJA
                 )

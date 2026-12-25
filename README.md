@@ -14,7 +14,7 @@ A lightweight native macOS menu bar app that displays your Claude Code rate limi
 
 - **Offline & Zero Network Calls** — Makes no external API or server requests. It only reads the local JSON emitted by Claude Code's built-in `statusLine` feature.
 - **No Keychain Access** — Does not read or touch your OAuth tokens or credentials.
-- **Dual Gauges & Stacked Percentages** — View both 5h (inner green pie) and 7d (outer orange ring) limits simultaneously in the menu bar.
+- **Dual Gauges & Stacked Percentages** — View both 5h (inner pie) and 7d (outer ring) limits simultaneously in the menu bar. Gauges are green, turning orange at 80% usage and red at 90%.
 - **Coexists with Existing `statusLine`** — One-command setup works whether you have no `statusLine` configured or already use tools like `ccusage` or custom scripts.
 - **English & Japanese UI** — Switch language, menu bar color (`Auto` / `Light` / `Dark`), icon style (`Pie Chart` / `Sparkle` / `Hidden`), and `Launch at Login` right from the popover.
 
