@@ -59,13 +59,14 @@ if isinstance(new_data, dict):
                 if seen[key] == new_val:
                     continue
             else:
-                # 初めて見るセッションは比べる前回値が無いので、古い期間のデータだけ除外する
+                # 初めて見るセッションは、放置中で古い値を持っているのか新しい応答なのか区別できない。
+                # 新しい期間のデータだけ採用し、同じ期間なら記録だけして次に値が変わるのを待つ
                 old_reset = old_val.get("resets_at")
                 new_reset = new_val.get("resets_at")
                 if (
                     isinstance(old_reset, (int, float))
                     and isinstance(new_reset, (int, float))
-                    and new_reset < old_reset
+                    and new_reset <= old_reset
                 ):
                     continue
         merged_rl[key] = new_val
